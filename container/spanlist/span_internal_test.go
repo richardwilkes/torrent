@@ -12,7 +12,7 @@ package spanlist
 import (
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestSpanOverlaps verifies which pairs of spans are considered to have a position in common, which is what tells

@@ -24,12 +24,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/xfilepath"
-	"github.com/richardwilkes/toolbox/v2/xflag"
-	"github.com/richardwilkes/toolbox/v2/xio"
-	"github.com/richardwilkes/toolbox/v2/xos"
-	"github.com/richardwilkes/toolbox/v2/xslog"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/xfilepath"
+	"github.com/richardwilkes/toolbox/v3/xflag"
+	"github.com/richardwilkes/toolbox/v3/xio"
+	"github.com/richardwilkes/toolbox/v3/xos"
+	"github.com/richardwilkes/toolbox/v3/xslog"
 	"github.com/richardwilkes/torrent"
 	"github.com/richardwilkes/torrent/dispatcher"
 	"github.com/richardwilkes/torrent/tfs"
@@ -84,7 +84,7 @@ func main() {
 	logCfg.AddFlags()
 	xflag.AddVersionFlags()
 	xflag.SetUsage(nil, "", "<torrent file>")
-	xflag.Parse()
+	xos.ExitIfErr(xflag.Parse())
 	if err := validateUserAgent(*userAgent); err != nil {
 		xos.ExitWithMsg(err.Error())
 	}
@@ -643,49 +643,11 @@ func sanitizePath(p string) string {
 	list := make([]string, 0, len(parts))
 	for _, part := range parts {
 		if part != "" && part != "." {
-			list = append(list, sanitizeComponent(part))
+			list = append(list, xfilepath.SanitizeName(part))
 		}
 	}
 	if len(list) == 0 {
-		return sanitizeComponent(cleaned)
+		return xfilepath.SanitizeName(cleaned)
 	}
 	return filepath.Join(list...)
-}
-
-// reservedNameEscape is what a name Windows resolves to a device is prefixed with. It follows xfilepath.SanitizeName's
-// "@n" scheme and uses a number that scheme doesn't, so it can't collide with anything a sanitized name produces: a
-// literal '@' is written as "@3", which leaves "@7" as something only this can put at the front of a name.
-const reservedNameEscape = "@7"
-
-// windowsReservedNames are the names Windows resolves to a device rather than to a file, in the upper case form the
-// comparison is made against.
-var windowsReservedNames = map[string]bool{
-	"CON": true, "PRN": true, "AUX": true, "NUL": true,
-	"COM0": true, "COM1": true, "COM2": true, "COM3": true, "COM4": true,
-	"COM5": true, "COM6": true, "COM7": true, "COM8": true, "COM9": true,
-	"LPT0": true, "LPT1": true, "LPT2": true, "LPT3": true, "LPT4": true,
-	"LPT5": true, "LPT6": true, "LPT7": true, "LPT8": true, "LPT9": true,
-}
-
-// sanitizeComponent makes one component of a path safe to use as a local file name. xfilepath.SanitizeName covers the
-// characters a filesystem refuses, but not the names Windows resolves to a device: CreateFile answers "CON", "NUL",
-// "COM1" and their kind with the device itself, in any directory and whatever extension the name carries, and it does
-// so before the filesystem is consulted at all. A torrent names its own content, so one naming a file that way has an
-// extraction on Windows open the console or the null device — O_EXCL doesn't refuse it, since no file is involved —
-// write the content there, and report a successful extraction with nothing on disk to show for it.
-//
-// The escape is applied on every platform rather than only on Windows, so that the same torrent extracts to the same
-// layout wherever it is unpacked and so that the behavior is testable everywhere.
-func sanitizeComponent(name string) string {
-	sanitized := xfilepath.SanitizeName(name)
-	// Windows resolves the device from what precedes the first '.', ignoring trailing spaces and dots, so "COM1.txt"
-	// and "CON " name devices just as bare "CON" does.
-	device := sanitized
-	if i := strings.IndexByte(device, '.'); i != -1 {
-		device = device[:i]
-	}
-	if windowsReservedNames[strings.ToUpper(strings.TrimRight(device, " "))] {
-		return reservedNameEscape + sanitized
-	}
-	return sanitized
 }

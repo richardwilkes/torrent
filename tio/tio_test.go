@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/xio"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/xio"
 )
 
 // testDeadlineWait is how long the other end of a connection is made to wait before answering, which has to be long

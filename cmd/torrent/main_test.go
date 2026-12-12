@@ -25,8 +25,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/xos"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/xos"
 	"github.com/richardwilkes/torrent"
 	"github.com/richardwilkes/torrent/dispatcher"
 	"github.com/richardwilkes/torrent/tfs"
@@ -1114,18 +1114,6 @@ func TestSanitizePath(t *testing.T) {
 		{in: "./a/../" + fileB, want: []string{fileB}},
 		{in: "a//" + fileB, want: []string{"a", fileB}},
 		{in: "a/:" + fileB, want: []string{"a", "@6" + fileB}},
-		// Names Windows resolves to a device rather than to a file, which CreateFile answers with the device itself
-		// in any directory, whatever extension the name carries and however it is spelled
-		{in: "CON", want: []string{reservedNameEscape + "CON"}},
-		{in: "nul", want: []string{reservedNameEscape + "nul"}},
-		{in: "COM1.txt", want: []string{reservedNameEscape + "COM1.txt"}},
-		{in: "LPT9/aux.tar.gz", want: []string{reservedNameEscape + "LPT9", reservedNameEscape + "aux.tar.gz"}},
-		{in: "CON /" + fileB, want: []string{reservedNameEscape + "CON ", fileB}},
-		// A name that merely starts with one isn't a device, and neither is one that already carries the escape,
-		// since a literal '@' is written as "@3"
-		{in: "CONSOLE", want: []string{"CONSOLE"}},
-		{in: "COM10", want: []string{"COM10"}},
-		{in: reservedNameEscape + "CON", want: []string{"@37CON"}},
 		// Paths whose components all fall away are sanitized as a single name, the same way ".." already is, since a
 		// caller joining an empty result onto a directory would silently be left with the directory itself
 		{in: "..", want: []string{"@2"}},

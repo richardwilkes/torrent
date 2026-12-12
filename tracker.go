@@ -26,8 +26,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/xio"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/xio"
 	"github.com/richardwilkes/torrent/container/fixedbits"
 	"github.com/richardwilkes/torrent/tio"
 	"github.com/zeebo/bencode"

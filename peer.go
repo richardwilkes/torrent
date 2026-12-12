@@ -20,9 +20,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/rate"
-	"github.com/richardwilkes/toolbox/v2/xio"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/rate"
+	"github.com/richardwilkes/toolbox/v3/xio"
 	"github.com/richardwilkes/torrent/container/fixedbits"
 	"github.com/richardwilkes/torrent/container/spanlist"
 	"github.com/richardwilkes/torrent/dispatcher"

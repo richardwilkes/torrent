@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestStatusPeerCountsAreLabeledByWhatTheyCount verifies the letters in the peer summary. Each one is the initial of

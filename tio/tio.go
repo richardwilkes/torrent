@@ -18,7 +18,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/errs"
+	"github.com/richardwilkes/toolbox/v3/errs"
 )
 
 // ReadWithDeadline reads a buffer from a connection with a deadline. A deadline of zero or less means no deadline.

@@ -26,10 +26,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/xio"
-	"github.com/richardwilkes/toolbox/v2/xnet"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/xio"
+	"github.com/richardwilkes/toolbox/v3/xnet"
 	"github.com/richardwilkes/torrent/tfs"
 )
 
@@ -122,8 +122,9 @@ func occupiedPort(t *testing.T) (uint32, net.Listener) {
 	return port, listener
 }
 
-// TestStopReleasesResources verifies that stopping a dispatcher leaves nothing of it behind. Each rate limiter owns a
-// goroutine and a ticker, so a dispatcher that doesn't close them leaks both on every create and stop cycle.
+// TestStopReleasesResources verifies that stopping a dispatcher leaves nothing of it behind: its goroutines exit, and
+// its rate limiters are closed, which fails any request still waiting on them or on a limiter a client derived from
+// them.
 func TestStopReleasesResources(t *testing.T) {
 	c := check.New(t)
 	// Built through the helper, whose failure is fatal: everything below uses the dispatcher, so carrying on from a
@@ -968,9 +969,9 @@ func ageExternalIPCheck(d *Dispatcher, age time.Duration) {
 }
 
 // dispatcherGoroutineMarkers name the entry point of every goroutine a dispatcher owns: the accept loop, the startup
-// line it logs from a goroutine of its own, the per-connection dispatch, the gatekeeper's pruner, and the ticker
-// goroutine each of the two rate limiters runs. The trailing parenthesis is what makes each of these a frame the
-// goroutine is actually running rather than the "created by X in goroutine N" line naming whoever started it.
+// line it logs from a goroutine of its own, the per-connection dispatch, and the gatekeeper's pruner. The trailing
+// parenthesis is what makes each of these a frame the goroutine is actually running rather than the "created by X in
+// goroutine N" line naming whoever started it.
 //
 // Counting these, rather than the process-wide runtime.NumGoroutine() against a baseline, is what makes the leak checks
 // independent of everything else the test binary happens to be doing: a baseline comparison fails the moment anything
@@ -982,7 +983,6 @@ var dispatcherGoroutineMarkers = []string{
 	"github.com/richardwilkes/torrent/dispatcher.(*Dispatcher).logListening(",
 	"github.com/richardwilkes/torrent/dispatcher.(*Dispatcher).dispatch(",
 	"github.com/richardwilkes/torrent/dispatcher.(*GateKeeper).prune(",
-	"github.com/richardwilkes/toolbox/v2/rate.New.func1(",
 }
 
 // goroutineStacks returns the stacks of every goroutine running right now.
@@ -1034,7 +1034,7 @@ func waitForDispatcherGoroutines(t *testing.T) {
 // find them by the name of the function each was started with, so a rename, or a goroutine added without a marker to
 // match it, leaves the count reporting zero for something that is plainly still running — and every leak check in this
 // file passes no matter what was leaked. Each goroutine is therefore parked where it cannot finish before the stacks
-// are taken, so that all five markers have something to find.
+// are taken, so that every marker has something to find.
 func TestEveryDispatcherGoroutineIsRecognized(t *testing.T) {
 	c := check.New(t)
 	release := make(chan struct{})

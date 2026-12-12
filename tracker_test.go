@@ -27,8 +27,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/xio"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/xio"
 	"github.com/richardwilkes/torrent/container/fixedbits"
 	"github.com/richardwilkes/torrent/dispatcher"
 	"github.com/zeebo/bencode"
@@ -675,8 +675,8 @@ func TestStopWaitsForThePeriodicAnnounce(t *testing.T) {
 	stopped := make(chan error, 1)
 	go func() { stopped <- client.tracker.announceStopped() }()
 	select {
-	case <-stopped:
-		t.Fatal("the stopped announce went out while a periodic announce was still under way")
+	case err := <-stopped:
+		t.Fatalf("the stopped announce went out while a periodic announce was still under way: %v", err)
 	case <-time.After(100 * time.Millisecond):
 	}
 	c.True(client.tracker.hasStarted(), "the stopped announce must not have been made yet")
@@ -717,8 +717,8 @@ func TestStopAbortsTheAnnounceInFlight(t *testing.T) {
 	returned := make(chan error, 1)
 	go func() { returned <- client.tracker.announce(client.tracker.announceCtx, "") }()
 	select {
-	case <-returned:
-		t.Fatal("the announce came back before the tracker answered it")
+	case err := <-returned:
+		t.Fatalf("the announce came back before the tracker answered it: %v", err)
 	case <-time.After(100 * time.Millisecond):
 	}
 
@@ -763,8 +763,8 @@ func TestStopAbortsTheStartAnnounce(t *testing.T) {
 		t.Fatal("the start announce never reached the tracker")
 	}
 	select {
-	case <-returned:
-		t.Fatal("the start announce came back before the tracker answered it")
+	case err := <-returned:
+		t.Fatalf("the start announce came back before the tracker answered it: %v", err)
 	case <-time.After(100 * time.Millisecond):
 	}
 

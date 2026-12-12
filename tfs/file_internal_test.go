@@ -13,7 +13,7 @@ import (
 	"crypto/sha1" //nolint:gosec // The spec requires sha1
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // exampleName is the torrent name the internal tests use.

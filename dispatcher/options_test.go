@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // rateSettleTime is how long a test will wait for a rate limiter request that can never be satisfied to prove it isn't

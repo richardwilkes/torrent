@@ -15,7 +15,7 @@ import (
 	"net"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/errs"
+	"github.com/richardwilkes/toolbox/v3/errs"
 )
 
 // GlobalDownloadCap sets the maximum download speed of the dispatcher, which also caps every client using it. Must be

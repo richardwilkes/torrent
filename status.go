@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/xtime"
+	"github.com/richardwilkes/toolbox/v3/xtime"
 )
 
 // Possible states.

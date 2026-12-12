@@ -28,8 +28,8 @@ import (
 	"testing/fstest"
 	"unicode/utf8"
 
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/xfilepath"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/xfilepath"
 	"github.com/richardwilkes/torrent/tfs"
 	"github.com/zeebo/bencode"
 )

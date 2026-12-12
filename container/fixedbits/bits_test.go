@@ -13,7 +13,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 func TestBits(t *testing.T) {
